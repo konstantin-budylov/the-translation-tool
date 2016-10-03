@@ -17,3 +17,28 @@ angular.module('tibetan').directive('dynamic', function ($compile) {
         }
     };
 });
+
+angular.module('tibetan').component('topMenu',{
+    templateUrl: '/templates/top-menu.html',
+    bindings: {
+        active: '@'
+    },
+    controller: function(){
+        var $ctrl = this;
+
+        $ctrl.items = [
+            {
+                title: 'Add translation',
+                url: '#',
+                active: true
+            },
+            {
+                title: 'Translate',
+                url: '#',
+                active: false
+            }
+        ];
+
+
+    }
+});

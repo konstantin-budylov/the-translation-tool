@@ -9,7 +9,6 @@ angular.module('tibetan').controller('DictCtrl', function($http){
     };
 
     $ctrl.addWord = function(){
-        alert('$ctrl.addWord');
         $http.put('/dictionary/words', {
                 wylie: $ctrl.word.wylie,
                 tibetan: $ctrl.word.tibetan,
