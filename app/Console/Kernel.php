@@ -13,8 +13,7 @@ class Kernel extends ConsoleKernel
      * @var array
      */
     protected $commands = [
-        'App\Console\Commands\THLParserCommand',
-        'App\Console\Commands\QuizStart'
+        'App\Console\Commands\THLParserCommand'
     ];
 
     /**

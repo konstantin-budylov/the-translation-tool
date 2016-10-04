@@ -3,6 +3,8 @@
 namespace App\Console\Commands;
 
 use App\Lib\Thl\Translator;
+use App\Model\Dictionary;
+use App\Model\Word;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 
@@ -89,22 +91,42 @@ class THLParserCommand extends Command
                         try{
                             $result = $this->parser->translate($matches[0]);
                             if($result->hasError()){
-                                $this->error($result->getError());
+                                $fp = fopen('/home/buddha/thl_parser.error.words.txt', 'a+');
+                                fwrite($fp, $matches[0]."\n");
+                                fclose($fp);
+                                $errors++;
+                                $this->warn($result->getError());
+                                continue;
                             } else {
+                                $success++;
+                                foreach ($result->getWords() as $item){
 
-                                //todo insert word into DB
-                                //todo insert translations into DB
+                                    $word = Word::firstOrNew([
+                                        'wylie' => $item->getWylie(),
+                                        'tibetan' => $item->getTibetan()
+                                    ]);
+                                    $word->save();
+
+                                    if(!$item->getError()){
+                                        foreach( $item->getTranslations() as $dictionary => $translations ) {
+                                            $dictObject = Dictionary::firstOrNew([
+                                                'name' => $dictionary
+                                            ]);
+                                            $dictObject->save();
+                                            foreach ($translations as $translation){
+                                                $word->addTranslation($dictObject->id, $translation);
+                                            }
+                                        }
+                                        $this->info($item->getWylie().' = '.$item->getTibetan().': ['.count($item->getTranslations()).']');
+                                    } else {
+                                        $this->warn($item->getWylie().': '.$item->getError());
+                                    }
+                                }
 
                             }
                         } catch(\RuntimeException $e) {
                             $errors++;
                         }
-                        //todo: remove this limit
-                        if($total >= 10){
-                            break;
-                        }
-
-                        $success++;
                     }
                 }
             } else {
