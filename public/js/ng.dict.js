@@ -15,6 +15,42 @@ angular.module('tibetan').controller('DictCtrl', function($http){
         error: null
     };
 
+    $ctrl.showWylie = true;
+    $ctrl.showTibetan = true;
+    $ctrl.expandWylie = false;
+    $ctrl.expandTibetan = false;
+
+    $ctrl.activateWylie = function(){
+        if($ctrl.word.wylie){
+            $ctrl.showTibetan = false;
+            $ctrl.expandTibetan = false;
+            $ctrl.showWylie = true;
+            $ctrl.expandWylie = true;
+        } else {
+            $ctrl.resetControls();
+        }
+    };
+
+    $ctrl.activateTibetan = function(){
+        if($ctrl.word.tibetan){
+            $ctrl.showWylie = false;
+            $ctrl.expandWylie = false;
+            $ctrl.showTibetan = true;
+            $ctrl.expandTibetan = true;
+        } else {
+            $ctrl.resetControls();
+        }
+    };
+
+    $ctrl.resetControls = function(){
+        if(!$ctrl.word.tibetan && !$ctrl.word.wylie){
+            $ctrl.showWylie = true;
+            $ctrl.showTibetan = true;
+            $ctrl.expandWylie = false;
+            $ctrl.expandTibetan = false;
+        }
+    };
+
     $ctrl.addWord = function(){
 
         $ctrl.found = {

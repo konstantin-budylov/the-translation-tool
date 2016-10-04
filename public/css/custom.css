@@ -1,0 +1,14 @@
+.transformable {
+    -webkit-transition: height 100ms linear;
+    -moz-transition: height 100ms linear;
+    -o-transition: height 100ms linear;
+    -ms-transition: height 100ms linear;
+    transition: height 100ms linear;
+}
+
+input.form-control.small {
+    width: 200px;!important;
+}
+input.form-control.big {
+    width: 400px;!important;
+}

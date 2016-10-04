@@ -1,5 +1,5 @@
 //init application
-angular.module('tibetan', [], function($interpolateProvider) {
+angular.module('tibetan', ['ngAnimate'], function($interpolateProvider) {
     $interpolateProvider.startSymbol('[[');
     $interpolateProvider.endSymbol(']]');
 });
