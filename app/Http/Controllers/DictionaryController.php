@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Lib\Thl\Translator;
+use App\Model\Dictionary;
+use App\Model\Translation;
 use App\Model\Word;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -52,6 +54,28 @@ class DictionaryController extends Controller
             ]);
         } else {
             //todo: insert translations into DB
+            $word = Word::firstOrNew([
+                'wylie' => $response->getWylie(),
+                'tibetan' => $response->getTibetan()
+            ]);
+            $word->save();
+
+            foreach( $response->getTranslations() as $dictionary => $translation ) {
+
+                $dictionaries = preg_split('/,/',$dictionary, -1, PREG_SPLIT_NO_EMPTY);
+
+                foreach ($dictionaries as $dictionary) {
+
+                    $dictionary = Dictionary::firstOrNew([
+                        'name' => trim($dictionary)
+                    ]);
+                    $dictionary->save();
+
+                    $word->addTranslation($dictionary->id, $translation);
+                }
+            }
+
+
             return response()->json([
                 'success' => true,
                 'wylie' => $response->getWylie(),

@@ -168,6 +168,7 @@ class TranslatorResult
         try{
             $crawler = $crawler->filter('body > table tr');
 
+            //todo: parse multiple words in the response
             foreach($crawler as $k => $item){
                 $tds = $item->getElementsByTagName('td');
                 if($tds->length === 3){
@@ -178,7 +179,13 @@ class TranslatorResult
                         break;
                     } else {
                         $this->setResponseWord($tds[0]->textContent);
-                        $this->addTranslation($tds[1]->textContent, $tds[2]->textContent);
+
+                        //clearify response
+                        $converted = strtr($tds[1]->textContent, array_flip(get_html_translation_table(HTML_ENTITIES, ENT_QUOTES)));
+                        $dict = trim($converted, chr(0xC2).chr(0xA0));
+                        if($dict){
+                            $this->addTranslation($dict, $tds[2]->textContent);
+                        }
                     }
                 } else if($tds->length === 2) {
                     $this->addTranslation($tds[0]->textContent, $tds[1]->textContent);
