@@ -1,9 +1,9 @@
 .transformable {
-    -webkit-transition: height 100ms linear;
-    -moz-transition: height 100ms linear;
-    -o-transition: height 100ms linear;
-    -ms-transition: height 100ms linear;
-    transition: height 100ms linear;
+    -webkit-transition: width 100ms linear;
+    -moz-transition: width 100ms linear;
+    -o-transition: width 100ms linear;
+    -ms-transition: width 100ms linear;
+    transition: width 100ms linear;
 }
 
 input.form-control.small {
