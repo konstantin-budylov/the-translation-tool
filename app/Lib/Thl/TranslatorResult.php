@@ -160,32 +160,34 @@ class TranslatorResult
 
     /**
      * Parse raw html from THL site
-     * @throws \RuntimeException
      */
     protected function parseResponse()
     {
         $crawler = new Crawler($this->htmlResponse);
-        $crawler = $crawler->filter('body > table tr');
 
-        foreach($crawler as $item){
-            $tds = $item->getElementsByTagName('td');
-            if($tds->length === 3){
-                //tibetan title node
-                $text = $tds[0]->textContent;
-                if(preg_match('/\[#[^]]+\]/', $text, $matches)){
-                    //error occurs
-                    $this->errorMessage = $matches[0];
-                    break;
+        try{
+            $crawler = $crawler->filter('body > table tr');
+
+            foreach($crawler as $k => $item){
+                $tds = $item->getElementsByTagName('td');
+                if($tds->length === 3){
+                    //tibetan title node
+                    $text = $tds[0]->textContent;
+                    if(preg_match('/\[#[^]]+\]/', $text, $matches)){
+                        throw new \RuntimeException('Found error in the response: ['.$matches[0].']');
+                        break;
+                    } else {
+                        $this->setResponseWord($tds[0]->textContent);
+                        $this->addTranslation($tds[1]->textContent, $tds[2]->textContent);
+                    }
+                } else if($tds->length === 2) {
+                    $this->addTranslation($tds[0]->textContent, $tds[1]->textContent);
                 } else {
-                    $this->setResponseWord($tds[0]->textContent);
-                    $this->addTranslation($tds[1]->textContent, $tds[2]->textContent);
+                    throw new \RuntimeException('Found empty row in the response ['.$k.']');
                 }
-            } else if($tds->length === 2) {
-                $this->addTranslation($tds[0]->textContent, $tds[1]->textContent);
-            } else {
-                //todo error message here
-                continue;
             }
+        } catch (\RuntimeException $e) {
+            $this->errorMessage = 'Parser error: '.$e->getMessage();
         }
     }
 
