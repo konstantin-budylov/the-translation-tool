@@ -44,6 +44,8 @@ class DictionaryController extends Controller
             ]);
         }
 
+
+
         $thl = new Translator();
         $response = $thl->translate($wylie, $format);
 
@@ -59,13 +61,7 @@ class DictionaryController extends Controller
             $wordsArray = [];
 
             foreach($words as $item){
-                /*
-                $word = Word::firstOrNew([
-                    'wylie' => $item->getWylie(),
-                    'tibetan' => $item->getTibetan()
-                ]);
-                $word->save();
-                */
+
                 $wordItem = [
                     'wylie' => $item->getWylie(),
                     'tibetan' => $item->getTibetan(),
@@ -73,26 +69,34 @@ class DictionaryController extends Controller
                     'translations' => []
                 ];
 
+                $word = Word::firstOrNew([
+                    'wylie' => $item->getWylie(),
+                    'tibetan' => $item->getTibetan()
+                ]);
+                $word->save();
+
                 if(!$item->getError()){
+
                     foreach( $item->getTranslations() as $dictionary => $translations ) {
 
                             if(!isset($wordItem['translations'][$dictionary])){
                                 $wordItem['translations'][$dictionary] = [];
                             }
 
-                            foreach ($translations as $translation){
-                                $wordItem['translations'][$dictionary][] = $translation;
-                            }
-
-                            /*
                             $dictObject = Dictionary::firstOrNew([
-                                'name' => trim($dictionaryName)
+                                'name' => $dictionary
                             ]);
                             $dictObject->save();
-
-                            $word->addTranslation($dictObject->id, $translation);
-                            */
+                            foreach ($translations as $translation){
+                                $wordItem['translations'][$dictionary][] = $translation;
+                                $word->addTranslation($dictObject->id, $translation);
+                            }
                     }
+                } else {
+
+                    $word->status = $item->getError();
+                    $word->save();
+
                 }
                 $wordsArray[] = $wordItem;
             }
