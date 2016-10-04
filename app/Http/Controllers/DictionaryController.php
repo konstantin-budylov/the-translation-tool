@@ -47,7 +47,7 @@ class DictionaryController extends Controller
 
 
         $thl = new Translator();
-        $response = $thl->translate($wylie, $format);
+        $response = $thl->translateWylie($wylie, $format);
 
         if ($response->hasError()) {
             return response()->json([

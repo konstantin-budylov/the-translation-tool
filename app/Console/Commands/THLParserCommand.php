@@ -89,7 +89,7 @@ class THLParserCommand extends Command
                     if( preg_match('/^[a-z \'.]+[a-z]/', $string, $matches) ) {
                         $total++;
                         try{
-                            $result = $this->parser->translate($matches[0]);
+                            $result = $this->parser->translateWylie($matches[0]);
                             if($result->hasError()){
                                 $fp = fopen('/home/buddha/thl_parser.error.words.txt', 'a+');
                                 fwrite($fp, $matches[0]."\n");
@@ -117,9 +117,11 @@ class THLParserCommand extends Command
                                                 $word->addTranslation($dictObject->id, $translation);
                                             }
                                         }
-                                        $this->info($item->getWylie().' = '.$item->getTibetan().': ['.count($item->getTranslations()).']');
+                                        $this->info('Ok: '.$item->getWylie().' ['.$item->getTibetan().']: found: ['.count($item->getTranslations()).']');
                                     } else {
-                                        $this->warn($item->getWylie().': '.$item->getError());
+                                        $word->status = $item->getError();
+                                        $word->save();
+                                        $this->warn('Word ['.$item->getWylie().']: status: '.$item->getError());
                                     }
                                 }
 

@@ -18,31 +18,9 @@ class TranslatorResult
     protected $htmlResponse;
 
     /**
-     * Source word
      * @var string
      */
-    protected $sourceWord;
-
-    /**
-     * @var string
-     */
-    protected $sourceFormat;
-
-    /**
-     * Response word
-     * @var string
-     */
-    protected $responseWord;
-
-    /**
-     * @var string
-     */
-    protected $wylie;
-
-    /**
-     * @var string
-     */
-    protected $tibetan;
+    protected $returnFormat;
 
     /**
      * Found words
@@ -60,49 +38,13 @@ class TranslatorResult
      * TranslatorResult constructor.
      * @param string $word
      * @param string $html
-     * @param string $sourceFormat
+     * @param string $returnFormat
      */
-    public function __construct( $word, $html, $sourceFormat = Translator::WYLIE )
+    public function __construct( $word, $html, $returnFormat )
     {
-        $this->sourceFormat = $sourceFormat;
-        $this->setSourceWord($word);
-
+        $this->returnFormat = $returnFormat;
         $this->htmlResponse = $html;
         $this->parseResponse();
-    }
-
-    /**
-     * @return string
-     */
-    public function getWylie()
-    {
-        return $this->wylie;
-    }
-
-    /**
-     * @return string
-     */
-    public function getTibetan()
-    {
-        return $this->tibetan;
-    }
-
-    /**
-     * Return source word
-     * @return string
-     */
-    public function getSourceWord()
-    {
-        return $this->sourceWord;
-    }
-
-    /**
-     * Return response word
-     * @return string
-     */
-    public function getResponseWord()
-    {
-        return $this->responseWord;
     }
 
     /**
@@ -177,7 +119,7 @@ class TranslatorResult
                         }
                         $currentWord = new TranslatorResultWord();
 
-                        if( $this->sourceFormat === Translator::WYLIE ){
+                        if( $this->returnFormat === Translator::WYLIE ){
                             $wylie = Converter::uni2Wylie($text);
                             $unicode = preg_replace('/\x{0f0b}$/u','',$text);
                         } else {
@@ -220,31 +162,6 @@ class TranslatorResult
             }
         } catch (\RuntimeException $e) {
             $this->errorMessage = 'Parser error: '.$e->getMessage();
-        }
-    }
-
-    /**
-     * @param string $sourceWord
-     */
-    protected function setSourceWord( $sourceWord )
-    {
-        $this->sourceWord = trim($sourceWord);
-        if( $this->sourceFormat === Translator::WYLIE ){
-            $this->wylie = $this->sourceWord;
-        } else {
-            $this->tibetan = $this->sourceWord;
-        }
-    }
-
-    /**
-     * @param string $responseWord
-     */
-    public function setResponseWord( $responseWord )
-    {
-        if( $this->sourceFormat === Translator::WYLIE ){
-            $this->tibetan= $responseWord;
-        } else {
-            $this->wylie = $responseWord;
         }
     }
 }

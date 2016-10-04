@@ -87,17 +87,28 @@ class Translator
     }
 
     /**
-     * Get translations for wylie word from THL site
+     * Get THL translations for wylie word
      * @param string $word
-     * @param string $format
      * @return TranslatorResult
      * @throws \RuntimeException
      */
-    public function translate( $word, $format = self::TIBETAN )
+    public function translateWylie( $word )
     {
-        $response = $this->sendRequest( $word, self::$thlDictionaries, $format );
+        $tibetan = Converter::wylie2Uni($word);
+        return $this->translateTibetan($tibetan);
+    }
+
+    /**
+     * Get THL translations for unicode word
+     * @param string $word
+     * @return TranslatorResult
+     * @throws \RuntimeException
+     */
+    public function translateTibetan( $word )
+    {
+        $response = $this->sendRequest( $word, self::TIBETAN, self::$thlDictionaries );
         if( $response->getStatusCode() === 200 ) {
-            return  new TranslatorResult( $word, $response->getBody()->getContents() );
+            return  new TranslatorResult( $word, $response->getBody()->getContents(), self::TIBETAN );
         } else {
             throw new \RuntimeException('Request error occurs');
         }
@@ -106,12 +117,12 @@ class Translator
     /**
      * @param $word
      * @param array $dictionaries
-     * @param string $format
+     * @param string $returnFormat
      * @return \Psr\Http\Message\ResponseInterface
      */
-    protected function sendRequest( $word, array $dictionaries = [], $format = self::TIBETAN )
+    protected function sendRequest( $word, $returnFormat, array $dictionaries = [] )
     {
-        $params = $this->buildRequestParams($word, $dictionaries, $format);
+        $params = $this->buildRequestParams( $word, $returnFormat, $dictionaries);
         return $this->httpClient->post(self::$thlUrl,[
             'form_params' => $params
         ]);
@@ -121,14 +132,14 @@ class Translator
      * Build params for thl request
      * @param string $word
      * @param array $dictionaries
-     * @param string $format
+     * @param string $returnFormat
      * @return array
      */
-    protected function buildRequestParams( $word, array $dictionaries = [], $format = self::TIBETAN )
+    protected function buildRequestParams( $word, $returnFormat, array $dictionaries = [] )
     {
         $data = [
             'button' => 'Translate',
-            'script' => $format,
+            'script' => $returnFormat,
             self::$thlSrcParamName => $word
         ];
         foreach($dictionaries as $dict) {

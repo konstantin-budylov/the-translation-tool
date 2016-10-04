@@ -32,7 +32,7 @@ class Converter
             ]
         ]);
         if($response->getStatusCode() === 200){
-            $text = self::parseResponse($response->getBody()->getContents());
+            $text = self::parseResponse($response->getBody()->getContents(), './/*[@id=\'id__tib_out\']');
             return $text;
         } else {
             throw new \RuntimeException('Request error: '.$response->getStatusCode().': '.$response->getReasonPhrase());
@@ -58,17 +58,19 @@ class Converter
             ]
         ]);
         if($response->getStatusCode() === 200){
-            $text = self::parseResponse($response->getBody()->getContents());
+            $text = self::parseResponse($response->getBody()->getContents(), './/*[@id=\'content\']/textarea');
             return trim($text);
         } else {
             throw new \RuntimeException('Request error: '.$response->getStatusCode().': '.$response->getReasonPhrase());
         }
     }
 
-    protected static function parseResponse($text)
+    protected static function parseResponse($text, $path )
     {
+        //fix for unicode pages
+        $text = preg_replace('<head>', "<head><meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\">\n", $text);
         $crawler = new Crawler($text);
-        $crawler = $crawler->filterXPath('.//*[@id=\'content\']/textarea');
+        $crawler = $crawler->filterXPath($path);
         return $crawler->text();
     }
 }
