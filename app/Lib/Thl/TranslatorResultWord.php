@@ -85,7 +85,14 @@ class TranslatorResultWord
      */
     public function addTranslation( $dictionary, $translation )
     {
-        $this->translations[$dictionary] = $translation;
+        $dictionariesFound = preg_split('/[, ]/',$dictionary, -1, PREG_SPLIT_NO_EMPTY);
+        foreach ($dictionariesFound as $dictionaryName) {
+            $dictionaryName = trim(mb_strtolower($dictionaryName));
+            if(!isset($this->translations[$dictionaryName])){
+                $this->translations[$dictionaryName] = [];
+            }
+            $this->translations[$dictionaryName][] = $translation;
+        }
     }
 
     /**

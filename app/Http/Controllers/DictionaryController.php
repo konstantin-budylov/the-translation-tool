@@ -59,7 +59,6 @@ class DictionaryController extends Controller
             $wordsArray = [];
 
             foreach($words as $item){
-
                 /*
                 $word = Word::firstOrNew([
                     'wylie' => $item->getWylie(),
@@ -75,10 +74,15 @@ class DictionaryController extends Controller
                 ];
 
                 if(!$item->getError()){
-                    foreach( $item->getTranslations() as $dictionary => $translation ) {
+                    foreach( $item->getTranslations() as $dictionary => $translations ) {
 
-                        $dictionariesFound = preg_split('/,/',$dictionary, -1, PREG_SPLIT_NO_EMPTY);
-                        foreach ($dictionariesFound as $dictionaryName) {
+                            if(!isset($wordItem['translations'][$dictionary])){
+                                $wordItem['translations'][$dictionary] = [];
+                            }
+
+                            foreach ($translations as $translation){
+                                $wordItem['translations'][$dictionary][] = $translation;
+                            }
 
                             /*
                             $dictObject = Dictionary::firstOrNew([
@@ -88,12 +92,6 @@ class DictionaryController extends Controller
 
                             $word->addTranslation($dictObject->id, $translation);
                             */
-
-                            $wordItem['translations'][] = [
-                                'dictionary' => $dictionaryName,
-                                'translation' => $translation
-                            ];
-                        }
                     }
                 }
                 $wordsArray[] = $wordItem;
