@@ -6,7 +6,14 @@ use GuzzleHttp\Client;
 
 class Translator
 {
+    /**
+     * @var string
+     */
     const TIBETAN = 'tibetan';
+
+    /**
+     * @var string
+     */
     const WYLIE = 'wylie';
 
     /**
@@ -124,11 +131,9 @@ class Translator
             'script' => $format,
             self::$thlSrcParamName => $word
         ];
-
         foreach($dictionaries as $dict) {
             $data[$dict] = self::$thlDictionaries[$dict];
         }
-
         return $data;
     }
 }
