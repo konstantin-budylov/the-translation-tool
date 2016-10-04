@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Lib\THLParser;
+use App\Lib\Thl\Translator;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 
@@ -36,7 +36,7 @@ class THLParserCommand extends Command
     {
         parent::__construct();
 
-        $this->parser = new THLParser();
+        $this->parser = new Translator();
     }
 
     /**

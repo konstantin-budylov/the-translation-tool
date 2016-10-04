@@ -1,0 +1,216 @@
+<?php
+/**
+ * Created by PhpStorm.
+ * User: buddha
+ * Date: 03.10.16
+ * Time: 23:35
+ */
+
+namespace App\Lib\Thl;
+
+use Symfony\Component\DomCrawler\Crawler;
+
+class TranslatorResult
+{
+    /**
+     * @var string
+     */
+    protected $htmlResponse;
+
+    /**
+     * Source word
+     * @var string
+     */
+    protected $sourceWord;
+
+    /**
+     * @var string
+     */
+    protected $sourceFormat;
+
+    /**
+     * Response word
+     * @var string
+     */
+    protected $responseWord;
+
+    /**
+     * @var string
+     */
+    protected $wylie;
+
+    /**
+     * @var string
+     */
+    protected $tibetan;
+
+    /**
+     * Found translations for the word
+     * @var array [dictionary => translation]
+     */
+    protected $translations = [];
+
+    /**
+     * THL error message
+     * @var null | string
+     */
+    protected $errorMessage;
+
+    /**
+     * TranslatorResult constructor.
+     * @param string $word
+     * @param string $html
+     * @param string $sourceFormat
+     */
+    public function __construct( $word, $html, $sourceFormat = Translator::WYLIE )
+    {
+        $this->sourceFormat = $sourceFormat;
+        $this->setSourceWord($word);
+
+        $this->htmlResponse = $html;
+        $this->parseResponse();
+    }
+
+    /**
+     * @return string
+     */
+    public function getWylie()
+    {
+        return $this->wylie;
+    }
+
+    /**
+     * @return string
+     */
+    public function getTibetan()
+    {
+        return $this->tibetan;
+    }
+
+    /**
+     * Return source word
+     * @return string
+     */
+    public function getSourceWord()
+    {
+        return $this->sourceWord;
+    }
+
+    /**
+     * Return response word
+     * @return string
+     */
+    public function getResponseWord()
+    {
+        return $this->responseWord;
+    }
+
+    /**
+     * Get found translations
+     * @return array
+     */
+    public function getTranslations()
+    {
+        return $this->translations;
+    }
+
+    /**
+     * @param string $dictionary
+     * @param string $translation
+     */
+    protected function addTranslation( $dictionary, $translation )
+    {
+        $dictionary = strtolower($dictionary);
+        $this->translations[$dictionary] = $translation;
+    }
+
+    /**
+     * Get specified dictionary translation
+     * @param string $dictionary
+     */
+    protected function getTranslation( $dictionary )
+    {
+        //todo: get specified dictionary translation
+    }
+
+    /**
+     * @return string
+     */
+    public function getHtmlResponse()
+    {
+        return $this->htmlResponse;
+    }
+
+    /**
+     * Is error found in response
+     * @return bool
+     */
+    public function hasError()
+    {
+        return !empty($this->errorMessage);
+    }
+
+    /**
+     * @return string|null
+     */
+    public function getError()
+    {
+        return $this->errorMessage;
+    }
+
+    /**
+     * Parse raw html from THL site
+     * @throws \RuntimeException
+     */
+    protected function parseResponse()
+    {
+        $crawler = new Crawler($this->htmlResponse);
+        $crawler = $crawler->filter('body > table tr');
+
+        foreach($crawler as $item){
+            $tds = $item->getElementsByTagName('td');
+            if($tds->length === 3){
+                //tibetan title node
+                $text = $tds[0]->textContent;
+                if(preg_match('/\[#[^]]+\]/', $text, $matches)){
+                    //error occurs
+                    $this->errorMessage = $matches[0];
+                    break;
+                } else {
+                    $this->setResponseWord($tds[0]->textContent);
+                    $this->addTranslation($tds[1]->textContent, $tds[2]->textContent);
+                }
+            } else if($tds->length === 2) {
+                $this->addTranslation($tds[0]->textContent, $tds[1]->textContent);
+            } else {
+                //todo error message here
+                continue;
+            }
+        }
+    }
+
+    /**
+     * @param string $sourceWord
+     */
+    protected function setSourceWord( $sourceWord )
+    {
+        $this->sourceWord = trim($sourceWord);
+        if( $this->sourceFormat === Translator::WYLIE ){
+            $this->wylie = $this->sourceWord;
+        } else {
+            $this->tibetan = $this->sourceWord;
+        }
+    }
+
+    /**
+     * @param string $responseWord
+     */
+    public function setResponseWord( $responseWord )
+    {
+        if( $this->sourceFormat === Translator::WYLIE ){
+            $this->tibetan= $responseWord;
+        } else {
+            $this->wylie = $responseWord;
+        }
+    }
+}

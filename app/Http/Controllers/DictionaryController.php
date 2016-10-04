@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Lib\Thl\Translator;
+use App\Model\Word;
 use Illuminate\Http\Request;
-
-use App\Http\Requests;
-use Symfony\Component\DomCrawler\Crawler;
+use Illuminate\Http\Response;
 
 class DictionaryController extends Controller
 {
@@ -16,50 +16,48 @@ class DictionaryController extends Controller
 
     /**
      * @param Request $request
+     * @throws \RuntimeException
+     * @return Response
      */
     public function addWord(Request $request)
     {
-        $result = [
-            'wylie' => $request->get('wylie')
-        ];
+        $wylie = $request->get('wylie');
+        $tibetan = $request->get('tibetan');
+        $russian = $request->get('russian');
 
-        $client = new \GuzzleHttp\Client([]);
-
-        $data = [
-            'button' => 'Translate',
-            //'parrafo' => 'nyi ma',
-            'parrafo' => $request->get('wylie'),
-            'script' => 'tibetan'
-        ];
-
-        for($i = 0; $i <= 19; $i++){
-            $data["dict$i"] = "dict$i";
+        if( $wylie ) {
+            $format = Translator::TIBETAN;
+        } else if($tibetan) {
+            $format = Translator::WYLIE;
+        } else if($russian) {
+            //todo: translate from russian directly
+            return response()->json([
+                'success' => false,
+                'error' => 'This feature has not been implemented yet'
+            ]);
+        } else {
+            return response()->json([
+                'success' => false,
+                'error' => 'No word specified'
+            ]);
         }
 
-        $response = $client -> post('http://ttt.thlib.org/org.thdl.tib.scanner.OnLineScannerFilter',[
-            'form_params' => $data
-        ]);
-        $content = $response->getBody()->getContents();
-        if(!empty($content)){
-            //parse html
+        $thl = new Translator();
+        $response = $thl->translate($wylie, $format);
 
-            //TODO: parse THL response
-            //http://www.thlib.org/reference/dictionaries/tibetan-dictionary/translate.php
-            $crawler = new Crawler($content);
-            foreach($crawler->filter('body > table tr') as $tr){
-                $tds = $tr->getElementsByTagName('td');
-                if($tds->length === 3){
-                    //tibetan title node
-                    $result['tibetan'] = $tds[0]->textContent;
-                    $result['dicts'][$tds[1]->textContent] = $tds[2]->textContent;
-                } else if($tds->length == 2) {
-                    $result['dicts'][$tds[0]->textContent] = $tds[1]->textContent;
-                } else {
-                    //everything is ok?
-                }
-            }
+        if ($response->hasError()) {
+            return response()->json([
+                'success' => false,
+                'error' => $response->getError()
+            ]);
+        } else {
+            //todo: insert translations into DB
+            return response()->json([
+                'success' => true,
+                'wylie' => $response->getWylie(),
+                'tibetan' => $response->getTibetan(),
+                'translations' => $response->getTranslations()
+            ]);
         }
-        return response()->json($result);
-
     }
 }
