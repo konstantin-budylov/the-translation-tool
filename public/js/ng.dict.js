@@ -72,9 +72,6 @@ angular.module('tibetan').controller('DictCtrl', function($http){
                     }
                     $ctrl.found.wylie = response.data.wylie;
                     $ctrl.found.tibetan = response.data.tibetan;
-                    $ctrl.word.tibetan = response.data.tibetan;
-
-
                 }
             },function(response){
 
