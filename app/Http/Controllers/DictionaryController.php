@@ -53,34 +53,55 @@ class DictionaryController extends Controller
                 'error' => $response->getError()
             ]);
         } else {
-            //todo: insert translations into DB
-            $word = Word::firstOrNew([
-                'wylie' => $response->getWylie(),
-                'tibetan' => $response->getTibetan()
-            ]);
-            $word->save();
 
-            foreach( $response->getTranslations() as $dictionary => $translation ) {
+            $words = $response->getWords();
 
-                $dictionaries = preg_split('/,/',$dictionary, -1, PREG_SPLIT_NO_EMPTY);
+            $wordsArray = [];
 
-                foreach ($dictionaries as $dictionary) {
+            foreach($words as $item){
 
-                    $dictionary = Dictionary::firstOrNew([
-                        'name' => trim($dictionary)
-                    ]);
-                    $dictionary->save();
+                /*
+                $word = Word::firstOrNew([
+                    'wylie' => $item->getWylie(),
+                    'tibetan' => $item->getTibetan()
+                ]);
+                $word->save();
+                */
+                $wordItem = [
+                    'wylie' => $item->getWylie(),
+                    'tibetan' => $item->getTibetan(),
+                    'error' => $item->getError(),
+                    'translations' => []
+                ];
 
-                    $word->addTranslation($dictionary->id, $translation);
+                if(!$item->getError()){
+                    foreach( $item->getTranslations() as $dictionary => $translation ) {
+
+                        $dictionariesFound = preg_split('/,/',$dictionary, -1, PREG_SPLIT_NO_EMPTY);
+                        foreach ($dictionariesFound as $dictionaryName) {
+
+                            /*
+                            $dictObject = Dictionary::firstOrNew([
+                                'name' => trim($dictionaryName)
+                            ]);
+                            $dictObject->save();
+
+                            $word->addTranslation($dictObject->id, $translation);
+                            */
+
+                            $wordItem['translations'][] = [
+                                'dictionary' => $dictionaryName,
+                                'translation' => $translation
+                            ];
+                        }
+                    }
                 }
+                $wordsArray[] = $wordItem;
             }
-
 
             return response()->json([
                 'success' => true,
-                'wylie' => $response->getWylie(),
-                'tibetan' => $response->getTibetan(),
-                'translations' => $response->getTranslations()
+                'words' => $wordsArray
             ]);
         }
     }

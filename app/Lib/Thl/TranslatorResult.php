@@ -45,10 +45,10 @@ class TranslatorResult
     protected $tibetan;
 
     /**
-     * Found translations for the word
-     * @var array [dictionary => translation]
+     * Found words
+     * @var TranslatorResultWord[]
      */
-    protected $translations = [];
+    protected $words = [];
 
     /**
      * THL error message
@@ -106,31 +106,20 @@ class TranslatorResult
     }
 
     /**
-     * Get found translations
-     * @return array
+     * Get found words
+     * @return TranslatorResultWord[]
      */
-    public function getTranslations()
+    public function getWords()
     {
-        return $this->translations;
+        return $this->words;
     }
 
     /**
-     * @param string $dictionary
-     * @param string $translation
+     * @param TranslatorResultWord $word
      */
-    protected function addTranslation( $dictionary, $translation )
+    protected function addWord( TranslatorResultWord $word )
     {
-        $dictionary = strtolower($dictionary);
-        $this->translations[$dictionary] = $translation;
-    }
-
-    /**
-     * Get specified dictionary translation
-     * @param string $dictionary
-     */
-    protected function getTranslation( $dictionary )
-    {
-        //todo: get specified dictionary translation
+        $this->words[] = $word;
     }
 
     /**
@@ -168,30 +157,66 @@ class TranslatorResult
         try{
             $crawler = $crawler->filter('body > table tr');
 
+            $currentWord = null;
+
             //todo: parse multiple words in the response
             foreach($crawler as $k => $item){
                 $tds = $item->getElementsByTagName('td');
+
                 if($tds->length === 3){
                     //tibetan title node
                     $text = $tds[0]->textContent;
+
                     if(preg_match('/\[#[^]]+\]/', $text, $matches)){
                         throw new \RuntimeException('Found error in the response: ['.$matches[0].']');
                         break;
                     } else {
-                        $this->setResponseWord($tds[0]->textContent);
 
-                        //clearify response
+                        if( $currentWord ){
+                            $this->addWord($currentWord);
+                        }
+                        $currentWord = new TranslatorResultWord();
+
+                        if( $this->sourceFormat === Translator::WYLIE ){
+                            $wylie = Converter::uni2Wylie($text);
+                            $unicode = preg_replace('/\x{0f0b}$/u','',$text);
+                        } else {
+                            $wylie = $text;
+                            $unicode = preg_replace('/\x{0f0b}$/u','',Converter::wylie2Uni($text));
+                        }
+
+                        if($wylie && $unicode){
+                            $currentWord -> setWylie($wylie);
+                            $currentWord -> setTibetan($unicode);
+                        } else {
+                            //probably, converter error
+                            throw new \RuntimeException("Empty wylie ($wylie) or unicode ($unicode) for word [$k]");
+                        }
+
+                        //clear response
                         $converted = strtr($tds[1]->textContent, array_flip(get_html_translation_table(HTML_ENTITIES, ENT_QUOTES)));
                         $dict = trim($converted, chr(0xC2).chr(0xA0));
                         if($dict){
-                            $this->addTranslation($dict, $tds[2]->textContent);
+                            $currentWord -> addTranslation($dict, $tds[2]->textContent);
+                        } else {
+                            if(preg_match('/\[([^\]]+)\]/', $tds[2]->textContent, $matches)){
+                                $currentWord->setError($matches[1]);
+                            }
                         }
                     }
                 } else if($tds->length === 2) {
-                    $this->addTranslation($tds[0]->textContent, $tds[1]->textContent);
+                    if($currentWord){
+                        $currentWord->addTranslation($tds[0]->textContent, $tds[1]->textContent);
+                    } else {
+                        throw new \RuntimeException('Undefined word on ['.$k.']');
+                    }
+
                 } else {
                     throw new \RuntimeException('Found empty row in the response ['.$k.']');
                 }
+            }
+            if( $currentWord ){
+                $this->addWord($currentWord);
             }
         } catch (\RuntimeException $e) {
             $this->errorMessage = 'Parser error: '.$e->getMessage();
