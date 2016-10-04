@@ -120,11 +120,11 @@ class TranslatorResult
                         $currentWord = new TranslatorResultWord();
 
                         if( $this->returnFormat === Translator::WYLIE ){
+                            $wylie = $text;
+                            $unicode = Converter::wylie2Uni($text);
+                        } else {
                             $wylie = Converter::uni2Wylie($text);
                             $unicode = preg_replace('/\x{0f0b}$/u','',$text);
-                        } else {
-                            $wylie = $text;
-                            $unicode = preg_replace('/\x{0f0b}$/u','',Converter::wylie2Uni($text));
                         }
 
                         if($wylie && $unicode){
