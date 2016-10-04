@@ -29,8 +29,6 @@ class THLParserCommand extends Command
 
     /**
      * Create a new command instance.
-     *
-     * @return void
      */
     public function __construct()
     {
@@ -81,27 +79,31 @@ class THLParserCommand extends Command
         $errors = 0;
 
         if(is_file($filename) && is_readable($filename)) {
-            //todo progress bar
-            //$bar = $this->output->createProgressBar(100);
-
             //parsing file contents
             $words = file($filename);
             if(!empty($words)){
-
                 $lines = count($words);
-
                 foreach($words as $string){
                     if( preg_match('/^[a-z \'.]+[a-z]/', $string, $matches) ) {
                         $total++;
                         try{
-                            //$result = $this->parser->wylie($matches[0]);
+                            $result = $this->parser->translate($matches[0]);
+                            if($result->hasError()){
+                                $this->error($result->getError());
+                            } else {
 
-                            //todo insert word into DB
-                            //todo insert translations into DB
+                                //todo insert word into DB
+                                //todo insert translations into DB
 
+                            }
                         } catch(\RuntimeException $e) {
                             $errors++;
                         }
+                        //todo: remove this limit
+                        if($total >= 10){
+                            break;
+                        }
+
                         $success++;
                     }
                 }
@@ -111,7 +113,6 @@ class THLParserCommand extends Command
         } else {
             throw new \RuntimeException("File [$filename] not exists or not readable");
         }
-
         $this->info("Parsed: $lines lines; Found words: $total; Success: $success, errors: $errors");
         
         return 0;
