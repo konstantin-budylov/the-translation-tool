@@ -15,12 +15,16 @@
     <script type="text/javascript" src="//ajax.googleapis.com/ajax/libs/angularjs/1.5.8/angular-animate.js"></script>
     <script type="text/javascript" src="/js/ng.main.js"></script>
     <script type="text/javascript" src="/js/ng.dict.js"></script>
+    <script type="text/javascript" src="/js/ng.trans.js"></script>
 
 </head>
     <body ng-app="tibetan">
         <div class="container">
-            @include('layouts/header')
+            @yield('menu')
+            <div class="jumbotron">
             @yield('content')
+            <div>@include('layouts.footer')</div>
+            </div>
             @yield('subheading')
         </div>
     </body>

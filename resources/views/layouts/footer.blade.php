@@ -1,3 +1,3 @@
 <footer class="footer">
-    <p>&copy; Company 2014</p>
+    <p>&copy; Konstantin Budylov, 2016</p>
 </footer>

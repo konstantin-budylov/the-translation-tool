@@ -11,5 +11,10 @@
 |
 */
 
-Route::get('/', ['uses' => 'DictionaryController@index']);
-Route::put('/dictionary/words', ['uses' => 'DictionaryController@addWord']);
+Route::group(['prefix'=>'/'], function(){
+    Route::get('', 'MainController@index');
+    Route::get('dictionaries', 'MainController@dictionaries');
+    Route::get('words', 'MainController@words');
+    Route::get('translations', 'MainController@translations');
+    Route::get('editor', 'MainController@editor');
+});
