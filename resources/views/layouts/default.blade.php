@@ -4,7 +4,7 @@
     @include('layouts.head')
 </head>
     <body ng-app="tibetan">
-        @yield('menu')
+        @include('main.menu')
         <div class="container">
             <div class="jumbotron">
             @yield('content')

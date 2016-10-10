@@ -1,7 +1,4 @@
 @extends('layouts/default')
-@section('menu')
-    @include('main.menu')
-@endsection
 @section('content')
     <div ng-controller="DictCtrl as $ctrl">
     <form class="form-inline"  ng-submit="" style="width: 1200px; position: relative; left: -100px;">
