@@ -89,11 +89,17 @@ class Translator
     /**
      * Get THL translations for wylie word
      * @param string $word
+     * @param array $dictionaries
      * @return TranslatorResult
      * @throws \RuntimeException
      */
-    public function translateWylie( $word )
+    public function translateWylie( $word, array $dictionaries = []  )
     {
+        if(!empty($dictionaries)){
+            $dictionaries = array_intersect($dictionaries, self::$thlDictionaries);
+        } else {
+            $dictionaries = self::$thlDictionaries;
+        }
         $tibetan = Converter::wylie2Uni($word);
         return $this->translateTibetan($tibetan);
     }
@@ -101,12 +107,18 @@ class Translator
     /**
      * Get THL translations for unicode word
      * @param string $word
+     * @param array $dictionaries
      * @return TranslatorResult
      * @throws \RuntimeException
      */
-    public function translateTibetan( $word )
+    public function translateTibetan( $word, array $dictionaries = [] )
     {
-        $response = $this->sendRequest( $word, self::TIBETAN, self::$thlDictionaries );
+        if(!empty($dictionaries)){
+            $dictionaries = array_intersect($dictionaries, self::$thlDictionaries);
+        } else {
+            $dictionaries = self::$thlDictionaries;
+        }
+        $response = $this->sendRequest( $word, self::TIBETAN, $dictionaries );
         if( $response->getStatusCode() === 200 ) {
             return  new TranslatorResult( $word, $response->getBody()->getContents(), self::TIBETAN );
         } else {
