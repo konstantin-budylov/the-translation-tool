@@ -39,6 +39,8 @@ Route::group(array('prefix' => 'v1'), function(){
 
     Route::resource('translations', 'TranslationsController');
 
+
+    Route::post('utils/thl/search', 'UtilsController@searchThl');
     Route::get('utils/converter/wylie2uni/{wylie}','UtilsController@wylie2uni');
     Route::get('utils/converter/uni2wylie/{unicode}','UtilsController@uni2wylie');
 
