@@ -59,18 +59,29 @@ class Converter
         ]);
         if($response->getStatusCode() === 200){
             $text = self::parseResponse($response->getBody()->getContents(), './/*[@id=\'content\']/textarea');
-            return trim($text);
+            return $text;
         } else {
             throw new \RuntimeException('Request error: '.$response->getStatusCode().': '.$response->getReasonPhrase());
         }
     }
 
-    protected static function parseResponse($text, $path )
+    /**
+     * @param string $text
+     * @param string $path
+     * @return string
+     * @throws \RuntimeException
+     */
+    protected static function parseResponse($text, $path)
     {
         //fix for unicode pages
         $text = preg_replace('<head>', "<head><meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\">\n", $text);
         $crawler = new Crawler($text);
-        $crawler = $crawler->filterXPath($path);
-        return $crawler->text();
+        try{
+            $crawler = $crawler->filterXPath($path);
+            return trim($crawler->text());
+        } catch(\Exception $e) {
+            throw new \RuntimeException('Parse exception: '.$e->getMessage());
+        }
+
     }
 }

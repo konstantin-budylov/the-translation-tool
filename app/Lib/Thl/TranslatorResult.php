@@ -101,7 +101,6 @@ class TranslatorResult
 
             $currentWord = null;
 
-            //todo: parse multiple words in the response
             foreach($crawler as $k => $item){
                 $tds = $item->getElementsByTagName('td');
 
