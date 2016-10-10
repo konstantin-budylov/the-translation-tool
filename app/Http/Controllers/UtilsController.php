@@ -3,12 +3,68 @@
 namespace App\Http\Controllers;
 
 use App\Lib\Thl\Converter;
+use App\Lib\Thl\Translator;
+use App\Model\Dictionary;
 use Illuminate\Http\Request;
 
 use App\Http\Requests;
 
 class UtilsController extends Controller
 {
+    /**
+     * Search term via thl online translation tool
+     *
+     * @param Request $request
+     * @return \Illuminate\Http\Response
+     */
+    public function searchThl( Request $request )
+    {
+        $dictionaries = [];
+        foreach($request->get('dictionaries') as $dict){
+            if(isset($dict['active']) && $dict['active']){
+                $dictionary = Dictionary::findOrFail($dict['id']);
+                if($dictionary->thl_id){
+                    $dictionaries[$dictionary->thl_id] = $dictionary->thl_id;
+                } else {
+                    //dictionary not from thl list
+                }
+
+            }
+        }
+
+        $response = [
+            'results' => []
+        ];
+
+        if(!empty($dictionaries)){
+
+            $translator = new Translator;
+            $result = $translator->translateTibetan($request->get('term'), $dictionaries);
+            if(!$result->hasError()){
+                $words = $result->getWords();
+                foreach($words as $word){
+
+                    $resultWord = [
+                        'wylie' => $word->getWylie(),
+                        'tibetan' => $word->getTibetan(),
+                        'error' => $word->getError(),
+                        'translations' => []
+                    ];
+
+                    foreach($word->getTranslations() as $dictName => $transList){
+                        $resultWord['translations'][$dictName] = implode('<br/>',$transList);
+                    }
+                    $response['results'][] = $resultWord;
+                }
+            } else {
+                $response['error'] = $result->getError();
+            }
+
+
+        }
+        return response()->json($response);
+    }
+
     /**
      * Convert wylie to unicode
      * @param string $wylie
