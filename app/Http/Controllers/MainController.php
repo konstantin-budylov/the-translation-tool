@@ -30,6 +30,6 @@ class MainController extends Controller
 
     public function editor()
     {
-        return view('main.editpr');
+        return view('main.editor');
     }
 }
