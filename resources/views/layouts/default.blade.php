@@ -14,8 +14,8 @@
     <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.5.8/angular.min.js"></script>
     <script type="text/javascript" src="//ajax.googleapis.com/ajax/libs/angularjs/1.5.8/angular-animate.js"></script>
     <script type="text/javascript" src="/js/ng.main.js"></script>
-    <script type="text/javascript" src="/js/ng.dict.js"></script>
     <script type="text/javascript" src="/js/ng.trans.js"></script>
+    <script type="text/javascript" src="/js/ng.dict.js"></script>
 
 </head>
     <body ng-app="tibetan">
