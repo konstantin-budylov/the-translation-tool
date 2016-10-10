@@ -29,12 +29,12 @@ angular.module('tibetan').controller('DictCtrl', function($http){
         $ctrl.typing.russian = text;
     };
 
-    $ctrl.changeWylie = function(text) {
+    $ctrl.changeWylie = function(text, i) {
         $ctrl.typing.wylie = text;
         $http.get('/api/v1/utils/converter/wylie2uni/' + text).then(
             function(response){
                 if(response.data && response.data.unicode){
-                    $ctrl.words[$ctrl.words.length - 1].unicode = response.data.unicode;
+                    $ctrl.words[i].unicode = response.data.unicode;
                 } else {
                     $ctrl.typing.wylieSuccess = false;
                 }
@@ -50,13 +50,13 @@ angular.module('tibetan').controller('DictCtrl', function($http){
         return keyCode == 13;
     };
 
-    $ctrl.isCtrlEnter = function(keyCode){
-        return $ctrl.isEnter(keyCode) && $ctrl.typing.wyliePrevKeyCode == 17;
+    $ctrl.isCtrlEnter = function(keyCode, prev){
+        return $ctrl.isEnter(keyCode) && prev == 17;
     };
 
-    $ctrl.isAutoCompleted = function(keyCode)
+    $ctrl.isAutoCompleted = function(keyCode, prev)
     {
-        return keyCode == 13 && ($ctrl.typing.wyliePrevKeyCode == 38 || $ctrl.typing.wyliePrevKeyCode == 40);
+        return keyCode == 13 && (prev == 38 || prev == 40);
     }
 
     $ctrl.isTab = function(keyCode){
@@ -64,10 +64,10 @@ angular.module('tibetan').controller('DictCtrl', function($http){
     }
 
     $ctrl.keyDownWylie = function(event){
-        if($ctrl.isCtrlEnter(event.keyCode)){
+        if($ctrl.isCtrlEnter(event.keyCode, $ctrl.typing.wyliePrevKeyCode)){
             $ctrl.save();
         } else if($ctrl.isEnter(event.keyCode)) {
-            if(!$ctrl.isAutoCompleted(event.keyCode)){
+            if(!$ctrl.isAutoCompleted(event.keyCode, $ctrl.typing.wyliePrevKeyCode)){
                 $ctrl.addNewWord();
             }
         } else if($ctrl.isTab(event.keyCode)) {
@@ -75,12 +75,10 @@ angular.module('tibetan').controller('DictCtrl', function($http){
         }
         $ctrl.typing.wyliePrevKeyCode = event.keyCode;
     };
+
     $ctrl.keyDownRussian = function(event){
-        if(event.keyCode == 13){
-            if($ctrl.typing.russianPrevKeyCode == 17){
-                //Ctrl + Enter
-                $ctrl.save();
-            }
+        if($ctrl.isCtrlEnter(event.keyCode, $ctrl.typing.russianPrevKeyCode)) {
+            $ctrl.save();
         }
         $ctrl.typing.russianPrevKeyCode = event.keyCode;
     };
@@ -91,12 +89,15 @@ angular.module('tibetan').controller('DictCtrl', function($http){
 
                 $ctrl.words[$ctrl.words.length - 1].russian = $ctrl.typing.russian;
                 $ctrl.words[$ctrl.words.length - 1].wylie = $ctrl.typing.wylie;
+                //$ctrl.words[$ctrl.words.length - 1].unicode = $ctrl.typing.unicode;
 
-                $ctrl.words.push({russian: null,wylie: null});
+                $ctrl.words.push({russian: null,wylie: null, unicode: null});
 
                 $ctrl.typing.wylie = null;
                 $ctrl.typing.russian = null;
+                //$ctrl.typing.unicode = null;
                 $ctrl.typing.wyliePrevKeyCode = null;
+                $ctrl.typing.russianPrevKeyCode = null;
 
             } else {
                 //angular.element('#wylie').focus();

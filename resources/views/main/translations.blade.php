@@ -10,7 +10,7 @@
                 <input type="text" ng-model="word.russian" ng-change="$ctrl.changeRussian(word.russian)" ng-keydown="$ctrl.keyDownRussian($event)" class="form-control small" style="width: 400px;"/>
             </div>
             <div class="form-group">
-                <input type="text" ng-model="word.wylie" ng-change="$ctrl.changeWylie(word.wylie)" ng-keydown="$ctrl.keyDownWylie($event)" class="form-control small" id="wylie" name="wylie" placeholder="" style="width: 400px;">
+                <input type="text" ng-model="word.wylie" ng-change="$ctrl.changeWylie(word.wylie, i)" ng-keydown="$ctrl.keyDownWylie($event)" class="form-control small" id="wylie" name="wylie" placeholder="" style="width: 400px;">
             </div>
             <div class="form-group">
                 <input type="text" ng-model="word.unicode" class="form-control small disabled" style="width: 350px; font-size: 28px; padding-top: 0px; padding-bottom: 0px;" disabled="disabled">
