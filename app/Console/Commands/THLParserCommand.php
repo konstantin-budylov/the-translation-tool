@@ -85,7 +85,7 @@ class THLParserCommand extends Command
         //  has a lost some translations for the word,
         //  in case that we just has pass to the next,
         //  if word has been found in the database
-        for($i = 172260; $i <= 500000; $i++){
+        for($i = 49089; $i <= 137003; $i++){
 
             if($e404_count > 1000){
                 $this->info('There is 1000 client errors (404) at the time. I\'ll give up.');
