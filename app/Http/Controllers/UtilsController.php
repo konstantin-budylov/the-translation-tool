@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Lib\Thl\Converter;
 use App\Lib\Thl\Translator;
 use App\Model\Dictionary;
+use GuzzleHttp\Client;
 use Illuminate\Http\Request;
 
 use App\Http\Requests;
@@ -52,7 +53,7 @@ class UtilsController extends Controller
                     ];
 
                     foreach($word->getTranslations() as $dictName => $transList){
-                        $resultWord['translations'][$dictName] = implode('<br/>',$transList);
+                        $resultWord['translations'][$dictName] = implode(' -- // -- ',$transList);
                     }
                     $response['results'][] = $resultWord;
                 }
@@ -91,6 +92,24 @@ class UtilsController extends Controller
                 'wylie' => Converter::uni2Wylie($unicode)
             ]);
         }
+    }
+
+    /**
+     * TODO: google translation
+     *
+     * @param Request $request
+     * @return \Illuminate\Http\Response
+     */
+    public function googleTranslate( Request $request )
+    {
+        $client = new Client();
+
+        $term = $request->get('term');
+        $key = ''; //todo get google api key
+        $uri = 'https://www.googleapis.com/language/translate/v2?key='.$key.'&q='.$term.'&source=en&target=ru';
+
+        $response = $client->get($uri)->getBody()->getContents();
+        dd($response);
     }
 
 }
