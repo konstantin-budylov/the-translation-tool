@@ -165,7 +165,12 @@ class Translation extends Model
         }
     }
 
-
+    /**
+     * Get dictionaries table names for specified dictionaries
+     *
+     * @param array $dictionaries
+     * @return array
+     */
     protected static function getDictionaryTables( array $dictionaries = [] )
     {
         if($dictionaries) {

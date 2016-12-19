@@ -120,7 +120,7 @@ class Translator
         }
         $response = $this->sendRequest( $word, self::TIBETAN, $dictionaries );
         if( $response->getStatusCode() === 200 ) {
-            return  new TranslatorResult( $word, $response->getBody()->getContents(), self::TIBETAN );
+            return new TranslatorResult( $word, $response->getBody()->getContents(), self::TIBETAN );
         } else {
             throw new \RuntimeException('Request error occurs');
         }
